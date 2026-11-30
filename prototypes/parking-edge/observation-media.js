@@ -2,13 +2,10 @@
   const stages = {
     idle: '차량 없음',
     detect: '정차 의심',
-    warning: '이동 안내',
+    warning: '음성 이동·위험 안내',
     departed: '차량 이탈',
     persistent: '장기 체류',
     occluded: '관측 불가',
-    accident: '사고 관련 관찰 중지',
-    construction: '공사 관련 관찰 중지',
-    enforced: '현장 확인 요청',
   };
   const element = id => document.getElementById(id);
   const photo = element('sceneImg');
