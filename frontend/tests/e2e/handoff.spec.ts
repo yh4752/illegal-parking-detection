@@ -25,6 +25,7 @@ test('fresh clone: real login, MQTT persistence, SSE, history, reconnect, offlin
   await expect(page.getByRole('alert')).toBeVisible();
   await page.getByLabel('비밀번호').fill(password());
   await page.getByRole('button', { name: '로그인', exact: true }).click();
+  await page.getByRole('link', { name: '구역 현황', exact: true }).click();
   await expect(page.getByRole('heading', { name: '구역 현황', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: '첫 관측을 기다립니다' })).toBeVisible();
   await expect(page.getByText('화면 연결 · 연결됨')).toBeVisible();
@@ -123,6 +124,7 @@ test('fresh clone: real login, MQTT persistence, SSE, history, reconnect, offlin
   await page.getByLabel('아이디').fill('handoff-viewer');
   await page.getByLabel('비밀번호').fill(password());
   await page.getByRole('button', { name: '로그인', exact: true }).click();
+  await page.getByRole('link', { name: '구역 현황', exact: true }).click();
   await expect(page.getByRole('heading', { name: '구역 현황', exact: true })).toBeVisible();
   await page.goto('/zones/not-granted');
   await expect(page.getByRole('alert').first()).toBeVisible();

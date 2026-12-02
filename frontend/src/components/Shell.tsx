@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import logo from '../features/night/assets/brand.png';
 import { Link, NavLink, Outlet, useParams } from 'react-router-dom';
 import { useAuth } from '../features/auth/Auth';
 import { demoZone } from './labels';
@@ -18,15 +19,11 @@ export function Shell() {
       </a>
       <aside className={styles.sidebar}>
         <Link to={`/zones/${encodeURIComponent(zone)}`} className={styles.brand}>
-          <span className={styles.brandMark}>
-            P<span>·</span>
-          </span>
-          <span>
-            현장 안내 관제<small>PARKING CONSOLE</small>
-          </span>
+          <img src={logo} alt="Night Parking Alert" className={styles.nightBrand} />
         </Link>
         <div className={styles.sideCaption}>WORKSPACE</div>
         <nav aria-label="주 메뉴">
+          <NavLink to="/night">자치구 관리 현황</NavLink>
           <NavLink
             end
             to={`/zones/${encodeURIComponent(zone)}`}

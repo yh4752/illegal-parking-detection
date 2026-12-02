@@ -920,3 +920,10 @@
 .tableWrap {
   position: relative;
 }
+
+.nightBrand {
+  width: 158px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}

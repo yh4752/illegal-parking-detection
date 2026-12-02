@@ -17,6 +17,7 @@ test('HTTPS: login, secure session, MQTT/SSE update, reconnect and logout', asyn
   await page.getByLabel('아이디').fill('https-viewer');
   await page.getByLabel('비밀번호').fill(readFileSync(release.password_file, 'utf8').trim());
   await page.getByRole('button', { name: '로그인', exact: true }).click();
+  await page.getByRole('link', { name: '구역 현황', exact: true }).click();
   await expect(page.getByRole('heading', { name: '구역 현황', exact: true })).toBeVisible();
   await expect(page.getByText('화면 연결 · 연결됨')).toBeVisible();
   const cookie = (await page.context().cookies()).find((c) => c.name === 'PARKING_HTTPS_SESSION');

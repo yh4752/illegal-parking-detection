@@ -30,4 +30,4 @@ VITE_LOCAL_HANDOFF=true PARKING_API_PROXY=http://127.0.0.1:18080 npm run dev
 
 현재 코드의 공통 기준은 `main`입니다. 최신 main에서 본인 작업 브랜치를 만들고 main 대상 PR로 올립니다. 코딩 AI에는 [인계 컨텍스트](../docs/frontend-handoff-context.json)와 [시안 적용 기준](../docs/frontend-design-alignment.md)도 함께 읽게 합니다.
 
-미구현 제어·사진·지도를 넣지 않습니다. [AGENTS.md](AGENTS.md)의 계약·상태 표시 규칙을 유지합니다. 프론트 담당자는 UI/사용성을 개선하고, 계약·인증·배포 변경은 백엔드 담당자와 협의합니다.
+로그인 후 `/night`에서 Night Parking Alert 지도를 엽니다. 서버 관측 패널과 구역·사건 링크는 인증된 API를 사용합니다. 예시 CCTV 지도, 심야 시나리오, 로컬 영상, CSV는 탭 내에서 동작합니다. 배포 프록시의 CSP는 지도용 `img-src https://tile.openstreetmap.org`와 로컬 영상용 `media-src blob:`을 허용해야 합니다. [AGENTS.md](AGENTS.md)의 계약·상태 표시 규칙을 유지합니다. 프론트 담당자는 UI/사용성을 개선하고, 계약·인증·배포 변경은 백엔드 담당자와 협의합니다.

@@ -1,18 +1,29 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './Auth';
 import { ErrorNotice } from '../../components/Feedback';
-import { demoZone } from '../../components/labels';
+import logo from '../night/assets/brand.png';
 import type { ApiError } from '../../api/client';
 import styles from '../../styles/Console.module.css';
 export function LoginPage() {
   const auth = useAuth();
+  const from = useLocation().state?.from;
   const localHandoff = import.meta.env.VITE_LOCAL_HANDOFF === 'true';
   const [name, setName] = useState(''),
     [password, setPassword] = useState(''),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<ApiError | null>(null);
-  if (auth.user) return <Navigate to={`/zones/${encodeURIComponent(demoZone)}`} replace />;
+  if (auth.user)
+    return (
+      <Navigate
+        to={
+          typeof from === 'string' && /^\/(night|zones|events)(?:[/?]|$)/.test(from)
+            ? from
+            : '/night'
+        }
+        replace
+      />
+    );
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy || auth.loading) return;
@@ -31,12 +42,7 @@ export function LoginPage() {
     <div className={styles.login}>
       <section className={styles.loginBrand}>
         <div className={styles.brand}>
-          <span className={styles.brandMark}>
-            P<span>·</span>
-          </span>
-          <span>
-            현장 안내 관제<small>PARKING CONSOLE</small>
-          </span>
+          <img src={logo} alt="Night Parking Alert" className={styles.nightBrand} />
         </div>
         <div>
           <span className={styles.eyebrow}>현장과 관리자를 연결합니다</span>
