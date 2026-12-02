@@ -1,12 +1,12 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { AuthProvider, Protected } from './features/auth/Auth';
 import { LoginPage } from './features/auth/LoginPage';
 import { ZonePage } from './features/zones/ZonePage';
 import { EventsPage } from './features/events/EventsPage';
 import { EventDetailPage } from './features/events/EventDetailPage';
 import { Shell } from './components/Shell';
-import { demoZone } from './components/labels';
+const NightConsole = lazy(() => import('./features/night/NightConsole'));
 function RouteFocus() {
   const location = useLocation();
   useEffect(() => {
@@ -23,16 +23,27 @@ export function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route element={<Protected />}>
+          <Route
+            path="/night"
+            element={
+              <Suspense
+                fallback={
+                  <main className="boot" role="status">
+                    지도를 여는 중…
+                  </main>
+                }
+              >
+                <NightConsole />
+              </Suspense>
+            }
+          />
           <Route element={<Shell />}>
             <Route path="/zones/:zoneId" element={<ZonePage />} />
             <Route path="/zones/:zoneId/events" element={<EventsPage />} />
             <Route path="/events/:eventId" element={<EventDetailPage />} />
           </Route>
         </Route>
-        <Route
-          path="/"
-          element={<Navigate to={`/zones/${encodeURIComponent(demoZone)}`} replace />}
-        />
+        <Route path="/" element={<Navigate to="/night" replace />} />
         <Route
           path="*"
           element={

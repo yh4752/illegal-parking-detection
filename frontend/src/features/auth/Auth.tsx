@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { api, ApiError, sessionExpired } from '../../api/client';
 import type { AuthUser } from '../../api/types';
 import { ErrorNotice } from '../../components/Feedback';
@@ -78,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 export const useAuth = () => useContext(Context);
 export function Protected() {
+  const location = useLocation();
   const auth = useAuth();
   if (auth.loading)
     return (
@@ -91,5 +92,9 @@ export function Protected() {
         <ErrorNotice error={auth.error} retry={auth.reload} />
       </main>
     );
-  return auth.user ? <Outlet key={auth.epoch} /> : <Navigate to="/login" replace />;
+  return auth.user ? (
+    <Outlet key={auth.epoch} />
+  ) : (
+    <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  );
 }

@@ -2,7 +2,7 @@
 
 2026-11-19 · 공통 기준 `main` · 운영 구현 이력 PR #5 · 제품 기준 v1.43
 
-**실제 API에 연결된 React 인계판을 구현했습니다. 공개 HTTPS 배포와 받는 분의 PC 인수는 아직 완료하지 않았습니다.** 코드·문서는 공개 [저장소의 main](https://github.com/yh4752/illegal-parking-detection/tree/main)을 공통 기준으로 사용합니다. MQTT → 조회 기반 → 인증·조회 → React 인계의 기존 누적 이력은 PR #4 → #1 → #2 → #3으로 통합합니다. 새 작업은 main에서 브랜치를 만들고 main 대상 PR로 올립니다. 프론트 시안의 적용 범위와 v1.43 차이는 [적용 기준](frontend-design-alignment.md)에 정리했습니다. 시안의 디자인 변경 자체는 아직 구현하지 않았습니다.
+**실제 API에 연결된 React 인계판을 구현했습니다. 공개 HTTPS 배포와 받는 분의 PC 인수는 아직 완료하지 않았습니다.** 코드·문서는 공개 [저장소의 main](https://github.com/yh4752/illegal-parking-detection/tree/main)을 공통 기준으로 사용합니다. MQTT → 조회 기반 → 인증·조회 → React 인계의 기존 누적 이력은 PR #4 → #1 → #2 → #3으로 통합합니다. 새 작업은 main에서 브랜치를 만들고 main 대상 PR로 올립니다. 프론트 시안의 적용 범위와 v1.43 차이는 [적용 기준](frontend-design-alignment.md)에 정리했습니다. Night Parking Alert 지도와 현장 시연을 React에 통합했습니다. 서버 관측 패널은 인증된 구역 상태를 표시하며 예시 CCTV·영상 시나리오와 별도로 동작합니다.
 
 저장소 이름은 **`illegal-parking-detection`**, 프로젝트 제목은 **엣지 AI 기반 불법주정차 감지·안내 시스템**으로 맞췄습니다. 이름 변경의 이유와 기존 자료 보존 범위는 [ADR-011](adr/011-project-identity.md), 기존 클론의 연결 방법은 [협업 안내](../CONTRIBUTING.md#저장소-이름-변경-후-기존-클론-연결하기)를 따릅니다. 이름 변경으로 구현·실차 검증·외부 배포 범위가 추가되지는 않습니다.
 
