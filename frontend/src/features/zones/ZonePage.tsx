@@ -26,38 +26,33 @@ export function ZonePage() {
       : '첫 관측을 기다립니다';
   return (
     <>
-      <div className={styles.pageHeading}>
+      <div className="pagehead">
         <div>
-          <span className={styles.eyebrow}>ZONE OVERVIEW</span>
           <h1>구역 현황</h1>
-          <p>현장 장치가 마지막으로 보고한 상태입니다.</p>
+          <p className="prototype-note">가상 장치 시연 · {zoneId}</p>
         </div>
-        <button
-          className={styles.secondary}
-          onClick={() => {
-            refresh();
-            recent.refresh();
-          }}
-        >
-          ↻ 새로고침
-        </button>
-      </div>
-      <div className={styles.contextBar}>
-        <strong>
-          <span className={styles.demoDot} /> 가상 실험 구역{' '}
-          <span className={styles.mono}>{zoneId}</span>
-        </strong>
-        <span role="status" className={styles.streamState}>
-          화면 연결 ·{' '}
-          {
+        <div className="head-actions">
+          <span role="status" className={styles.streamState}>
+            화면 연결 ·{' '}
             {
-              connecting: '연결 중',
-              live: '연결됨',
-              reconnecting: '재연결 중',
-              blocked: '접근 제한',
-            }[connection]
-          }
-        </span>
+              {
+                connecting: '연결 중',
+                live: '연결됨',
+                reconnecting: '재연결 중',
+                blocked: '접근 제한',
+              }[connection]
+            }
+          </span>
+          <button
+            className="btn ghost"
+            onClick={() => {
+              refresh();
+              recent.refresh();
+            }}
+          >
+            새로고침
+          </button>
+        </div>
       </div>
       {error && (
         <ErrorNotice error={error} retry={connection === 'blocked' ? undefined : refresh} />
@@ -75,96 +70,82 @@ export function ZonePage() {
           차량 이동이나 빈 구역으로 판단하지 않습니다.
         </div>
       )}
-      <section className={styles.hero}>
-        <div className={styles.heroContent}>
-          <div className={styles.heroLabel}>
-            현재 사건 상태{' '}
-            <Badge
-              tone={
-                view?.connection_state === 'ONLINE'
-                  ? 'good'
+      <div className="zone-overview board-workspace">
+        <section className="board-report" data-state={s?.incident_state}>
+          <div className="board-summary">
+            <div className="zone-summary-head">
+              <strong>마지막 사건 상태</strong>
+              <Badge
+                tone={
+                  view?.connection_state === 'ONLINE'
+                    ? 'good'
+                    : view?.connection_state === 'STALE'
+                      ? 'warn'
+                      : 'neutral'
+                }
+              >
+                장치{' '}
+                {view?.connection_state === 'ONLINE'
+                  ? '연결됨'
                   : view?.connection_state === 'STALE'
-                    ? 'warn'
-                    : 'neutral'
-              }
-            >
-              장치{' '}
-              {view?.connection_state === 'ONLINE'
-                ? '연결됨'
-                : view?.connection_state === 'STALE'
-                  ? '응답 지연'
-                  : '연결 미확인'}
-            </Badge>
-          </div>
-          <h2>{title}</h2>
-          <p>
-            {s?.current_event_id ? (
-              <>
-                사건 <span className={styles.mono}>{s.current_event_id}</span> ·{' '}
-                {s.body_type ? bodies[s.body_type] : '미분류'} /{' '}
-                {s.use_type ? uses[s.use_type] : '용도 미확인'}
-              </>
-            ) : s ? (
-              '장치 보고에 현재 사건이 없습니다.'
-            ) : (
-              '아직 장치 상태를 받지 않았습니다. 차량이 없다는 의미는 아닙니다.'
+                    ? '응답 지연'
+                    : '연결 미확인'}
+              </Badge>
+            </div>
+            <h2 className="board-state">
+              <span aria-hidden="true">{s?.incident_state === 'CLOSED_EXIT' ? '✓' : '●'}</span>
+              {title}
+            </h2>
+            <p>
+              {s?.current_event_id ? (
+                <>
+                  사건 <span className={styles.mono}>{s.current_event_id}</span> ·{' '}
+                  {s.body_type ? bodies[s.body_type] : '미분류'} /{' '}
+                  {s.use_type ? uses[s.use_type] : '용도 미확인'}
+                </>
+              ) : s ? (
+                '장치 보고에 현재 사건이 없습니다.'
+              ) : (
+                '아직 장치 상태를 받지 않았습니다. 차량이 없다는 의미는 아닙니다.'
+              )}
+            </p>
+            {s?.current_event_id && (
+              <Link
+                className={styles.primaryLink}
+                to={`/events/${encodeURIComponent(s.current_event_id)}`}
+              >
+                사건 자세히 보기 <span>↗</span>
+              </Link>
             )}
-          </p>
-          {s?.current_event_id && (
-            <Link
-              className={styles.primaryLink}
-              to={`/events/${encodeURIComponent(s.current_event_id)}`}
-            >
-              사건 자세히 보기 <span>↗</span>
-            </Link>
-          )}
-        </div>
-        <div className={styles.heroSymbol} aria-hidden="true">
-          <svg width="170" height="125" viewBox="0 0 170 125">
-            <path
-              d="M24 101h122M35 91V57l18-27h64l18 27v34M35 57h100M55 30l-9 27m69-27 9 27M48 72h18m38 0h18M45 91v11m80-11v11"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="85" cy="78" r="4" fill="currentColor" />
-          </svg>
-          <span>{s?.current_event_id ? '관측 보고 있음' : '관측 대기'}</span>
-        </div>
-      </section>
-      <div className={styles.metrics}>
-        <article className={styles.metric}>
-          <span>연속 정차 보고</span>
-          <strong>{s ? duration(s.continuous_stop_ms) : '—'}</strong>
-          <small>장치 보고값 · 자동 증가 없음</small>
-        </article>
-        <article className={styles.metric}>
-          <span>이동 안내</span>
-          <strong>{s ? `${s.guidance_count}회` : '—'}</strong>
-          <small>보고된 안내 횟수</small>
-        </article>
-        <article className={styles.metric}>
-          <span>카메라</span>
-          <strong>{s ? camera[s.camera_health] : '확인 안 됨'}</strong>
-          <small>
-            {s?.clock_synced === false ? '장치 시각 신뢰 불가' : '관측 상태를 별도로 확인'}
-          </small>
-        </article>
-        <article className={styles.metric}>
-          <span>운영 모드</span>
-          <strong>
-            {s
-              ? { AUTO: '자동 안내', PAUSED: '일시 중지', AWAITING_RESUME: '재개 확인 대기' }[
-                  s.mode
-                ]
-              : '—'}
-          </strong>
-          <small>{s?.rearm_required ? '재무장 확인 필요' : '장치가 보고한 모드'}</small>
-        </article>
+          </div>
+        </section>
+        <section className="panel zone-device">
+          <h2>장치 보고</h2>
+          <dl>
+            {[
+              ['연속 정차 보고', s ? duration(s.continuous_stop_ms) : '—'],
+              ['이동 안내', s ? s.guidance_count + '회' : '—'],
+              ['카메라', s ? camera[s.camera_health] : '확인 안 됨'],
+              [
+                '운영 모드',
+                s
+                  ? { AUTO: '자동 안내', PAUSED: '일시 중지', AWAITING_RESUME: '재개 확인 대기' }[
+                      s.mode
+                    ]
+                  : '—',
+              ],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {s?.clock_synced === false && <p className={styles.warning}>장치 시각 신뢰 불가</p>}
+          {s?.rearm_required && <p className={styles.warning}>재무장 확인 필요</p>}
+        </section>
       </div>
-      <section className={styles.panel}>
+      <section className="panel zone-section">
         <div className={styles.panelHeader}>
           <h2>마지막 보고</h2>
           <span className={styles.muted}>모든 시각은 한국 시각</span>
@@ -195,7 +176,7 @@ export function ZonePage() {
         ) : null}
         {s?.overdue && <p className={styles.warning}>장치가 장기 미이동 상태를 보고했습니다.</p>}
       </section>
-      <section className={styles.panel}>
+      <section className="panel zone-section">
         <div className={styles.panelHeader}>
           <div>
             <h2>최근 사건</h2>
@@ -213,7 +194,7 @@ export function ZonePage() {
         ) : null}
       </section>
       {view?.commands.length ? (
-        <section className={styles.panel}>
+        <section className="panel zone-section">
           <div className={styles.panelHeader}>
             <h2>최근 요청 결과</h2>
           </div>

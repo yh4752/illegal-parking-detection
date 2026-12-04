@@ -6,7 +6,7 @@ export const states: Record<IncidentState, string> = {
   GUIDED: '이동 안내 완료',
   LONG_UNRESOLVED: '장기 미이동',
   HELD: '판단 보류',
-  CLOSED_EXIT: '차량 이동 · 종료',
+  CLOSED_EXIT: '차량 이탈 · 사건 종료',
   CLOSED_MANUAL: '관리자 종료',
 };
 export const camera: Record<string, string> = {

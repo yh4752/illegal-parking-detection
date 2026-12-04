@@ -39,13 +39,13 @@ function ZoneEvents({ zoneId }: { zoneId: string }) {
   }
   return (
     <>
-      <div className={styles.pageHeading}>
+      <div className="pagehead">
         <div>
-          <h1>사건 이력</h1>
-          <p>서버가 처음 수신한 순서로 사건을 확인합니다.</p>
+          <h1>저장된 사건 이력</h1>
+          <p className="prototype-note">{zoneId} · 서버 최초 수신 순</p>
         </div>
         <button
-          className={styles.secondary}
+          className="btn ghost"
           onClick={() => {
             setCursors([]);
             result.refresh();
@@ -54,7 +54,7 @@ function ZoneEvents({ zoneId }: { zoneId: string }) {
           ↻ 처음부터 새로고침
         </button>
       </div>
-      <form className={styles.filters} onSubmit={submit}>
+      <form className="panel incident-filters" onSubmit={submit}>
         <label>
           사건 상태
           <select value={state} onChange={(e) => setState(e.target.value)}>
@@ -82,7 +82,7 @@ function ZoneEvents({ zoneId }: { zoneId: string }) {
         </p>
       )}
       {result.error && <ErrorNotice error={result.error} retry={result.refresh} />}
-      <section className={styles.panel}>
+      <section className="panel zone-section">
         <div className={styles.panelHeader}>
           <h2>사건 목록</h2>
           {result.data && (
@@ -99,14 +99,14 @@ function ZoneEvents({ zoneId }: { zoneId: string }) {
         <div className={styles.pagination}>
           <span>기간·상태가 바뀌면 첫 페이지부터 조회합니다.</span>
           <button
-            className={styles.secondary}
+            className="btn ghost"
             disabled={!cursors.length || result.loading}
             onClick={() => setCursors((x) => x.slice(0, -1))}
           >
             이전
           </button>
           <button
-            className={styles.secondary}
+            className="btn ghost"
             disabled={!result.data?.next_cursor || result.loading || !!result.error}
             onClick={() => {
               const cursor = result.data?.next_cursor;
