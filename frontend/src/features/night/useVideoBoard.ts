@@ -46,14 +46,18 @@ export function useVideoBoard(enabled: boolean, video: RefObject<HTMLVideoElemen
         const el = video.current;
         if (el && el.readyState >= 1) {
           const target = Math.min(next.position, el.duration);
-          if (Math.abs(el.currentTime - target) > 0.45) el.currentTime = target;
+          if (!el.seeking && Math.abs(el.currentTime - target) > 0.45) el.currentTime = target;
           if (next.playing && !el.ended && el.paused && !autoplayBlocked) {
-            try {
-              await el.play();
-            } catch {
-              autoplayBlocked = true;
-              setBlocked(true);
-            }
+            void el.play().catch((reason: unknown) => {
+              if (
+                !disposed &&
+                reason instanceof DOMException &&
+                reason.name === 'NotAllowedError'
+              ) {
+                autoplayBlocked = true;
+                setBlocked(true);
+              }
+            });
           } else if (!next.playing) el.pause();
         }
         const key = next.run + '-' + next.confirmed;
