@@ -1,8 +1,19 @@
 :root {
+  color-scheme: dark;
+  --bg: #000;
+  --surface: #15191f;
+  --surface2: #1a1f26;
+  --surface3: #212832;
+  --line: #2b323c;
+  --text: #f0f3f6;
+  --sub: #a3adb8;
+  --cyan: #71d3bf;
+  --amber: #f1b96b;
+  --red: #ed777c;
   font-family:
     -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
-  color: #182b36;
-  background: #f3f5f4;
+  color: var(--text);
+  background: var(--bg);
   font-synthesis: none;
   line-height: 1.5;
   font-weight: 400;
@@ -48,11 +59,11 @@ summary:focus-visible {
 input,
 select {
   min-height: 42px;
-  border: 1px solid #cbd5d8;
+  border: 1px solid var(--line);
   border-radius: 7px;
   padding: 9px 12px;
-  color: #182b36;
-  background: white;
+  color: var(--text);
+  background: var(--surface2);
   min-width: 0;
 }
 h1,
@@ -82,7 +93,7 @@ table {
   border-collapse: collapse;
 }
 dt {
-  color: #657781;
+  color: var(--sub);
   font-size: 12px;
 }
 dd {
@@ -96,7 +107,7 @@ pre {
   overflow: auto;
   padding: 16px;
   border-radius: 8px;
-  background: #f2f5f5;
+  background: var(--surface2);
   font-size: 12px;
   max-height: 400px;
   max-width: 100%;
@@ -105,7 +116,7 @@ pre {
 }
 summary {
   cursor: pointer;
-  color: #236d66;
+  color: var(--cyan);
 }
 .boot {
   max-width: 600px;

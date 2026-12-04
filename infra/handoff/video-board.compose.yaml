@@ -1,0 +1,16 @@
+services:
+  video-board:
+    image: parking-handoff-simulator:latest
+    entrypoint: ["python", "-u", "simulator/video_board.py"]
+    volumes:
+      - ../../simulator:/source/simulator:ro
+      - video-board:/state
+    depends_on: [mosquitto]
+  web:
+    build:
+      args: {VITE_VIDEO_BOARD: "true"}
+    depends_on: [video-board]
+    volumes:
+      - ./video-board.nginx:/etc/nginx/includes/video-board.conf:ro
+volumes:
+  video-board:

@@ -18,7 +18,6 @@ export function EventDetailPage() {
       </Link>
       <div className={styles.pageHeading}>
         <div>
-          <span className={styles.eyebrow}>EVENT DETAIL</span>
           <h1>사건 상세</h1>
           <p className={styles.mono}>{eventId}</p>
         </div>

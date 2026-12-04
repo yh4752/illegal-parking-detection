@@ -36,3 +36,5 @@ docs/site/
 /frontend/playwright-report/
 /output/playwright/
 /.playwright-cli/
+
+/frontend/src/features/night/assets/field/

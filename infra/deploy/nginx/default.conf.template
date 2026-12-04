@@ -36,6 +36,7 @@ server {
     add_header X-Frame-Options DENY always;
     add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'" always;
     location ~ ^/(actuator|metrics|prometheus|grafana)(/|$) { return 404; }
+    include /etc/nginx/includes/*.conf;
     location /api/ {
         proxy_pass http://parking_backend;
         proxy_http_version 1.1;
