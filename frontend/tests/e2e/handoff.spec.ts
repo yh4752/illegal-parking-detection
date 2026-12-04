@@ -108,9 +108,12 @@ test('fresh clone: real login, MQTT persistence, SSE, history, reconnect, offlin
     },
   );
   expect(JSON.parse(probe.toString())[0].status).toBe('STORED');
-  await expect(page.getByText(`#0 · ${late.message_id}`, { exact: true })).toBeVisible({
-    timeout: 12000,
-  });
+  const lateId = page.getByText(`#0 · ${late.message_id}`, { exact: true });
+  const lateReport = page.locator('li').filter({ has: lateId });
+  await expect(lateReport).toBeVisible({ timeout: 12000 });
+  await lateReport.locator('summary').click();
+  await expect(lateId).toBeVisible();
+  await expect(lateReport.locator('pre')).toContainText(late.message_id);
   const afterLate = await (await page.request.get('/api/zones/zone-01/status')).json();
   expect(afterLate.view_revision).toBe(beforeLate.view_revision);
   expect(afterLate.snapshot.device_seq).toBe(beforeLate.snapshot.device_seq);
