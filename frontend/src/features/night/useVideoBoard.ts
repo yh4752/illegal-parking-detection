@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { api } from '../../api/client';
 import type { EventDetail } from '../../api/types';
 
@@ -7,43 +7,88 @@ export const videoCues = [
   { time: 10, type: 'STOP_CONFIRMED', label: '정차 확인' },
   { time: 38, type: 'EVENT_CLOSED_EXIT', label: '차량 이탈 · 사건 종료' },
 ] as const;
-const times = videoCues.map((cue) => cue.time);
 
-export function useVideoBoard() {
-  const run = useRef({ id: '', next: 0, busy: false });
+type Session = { run: string | null; position: number; confirmed: number; playing: boolean };
+
+export function useVideoBoard(enabled: boolean, video: RefObject<HTMLVideoElement | null>) {
   const [detail, setDetail] = useState<EventDetail>();
+  const [current, setCurrent] = useState<Session>();
   const [error, setError] = useState(false);
-  function restart() {
-    if (run.current.next !== times.length) return;
-    run.current = { id: '', next: 0, busy: false };
-    setDetail(undefined);
-    setError(false);
-  }
-  async function advance(video: HTMLVideoElement) {
-    const playback = run.current;
-    if (playback.busy || playback.next >= times.length || video.currentTime < times[playback.next])
-      return;
-    playback.busy = true;
-    playback.id ||= crypto.randomUUID();
-    try {
-      while (playback.next < times.length && video.currentTime >= times[playback.next]) {
-        const response = await fetch('/video-board/' + playback.id + '/' + times[playback.next], {
+  const [blocked, setBlocked] = useState(false);
+  const start = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (!enabled) return;
+    let disposed = false,
+      timer: ReturnType<typeof setTimeout>,
+      busy = false,
+      requested = false;
+    let last: Session | undefined;
+    let savedKey = '';
+    let autoplayBlocked = false;
+    async function sync() {
+      if (busy || disposed) return;
+      busy = true;
+      clearTimeout(timer);
+      const command = requested && last && !last.playing;
+      requested = false;
+      try {
+        const response = await fetch('/video-board/' + (command ? 'start' : 'session'), {
           method: 'POST',
-          headers: { 'X-Playback-Cue': '1' },
-          signal: AbortSignal.timeout(7000),
+          headers: { 'X-Playback-Cue': '1', 'X-Previous-Run': last?.run ?? '' },
+          signal: AbortSignal.timeout(7500),
         });
-        if (response.status !== 204) throw new Error('Board acknowledgement unavailable');
-        const saved = await api.event('video-' + playback.id);
-        setDetail(saved);
-        playback.next++;
+        if (!response.ok) throw new Error('session');
+        const next: Session = await response.json();
+        if (disposed) return;
+        if (last?.run !== next.run) setDetail(undefined);
+        last = next;
+        setCurrent(next);
+        const el = video.current;
+        if (el && el.readyState >= 1) {
+          const target = Math.min(next.position, el.duration);
+          if (Math.abs(el.currentTime - target) > 0.45) el.currentTime = target;
+          if (next.playing && !el.ended && el.paused && !autoplayBlocked) {
+            try {
+              await el.play();
+            } catch {
+              autoplayBlocked = true;
+              setBlocked(true);
+            }
+          } else if (!next.playing) el.pause();
+        }
+        const key = next.run + '-' + next.confirmed;
+        if (next.confirmed && savedKey !== key) {
+          const saved = await api.event('video-' + next.run);
+          if (disposed) return;
+          setDetail(saved);
+          savedKey = key;
+        }
+        setError(false);
+      } catch {
+        if (!disposed) setError(true);
+      } finally {
+        busy = false;
+        if (!disposed) timer = setTimeout(sync, requested ? 0 : 400);
       }
-      setError(false);
-    } catch {
-      video.pause();
-      setError(true);
-    } finally {
-      playback.busy = false;
     }
-  }
-  return { detail, error, advance, restart };
+    start.current = () => {
+      if (autoplayBlocked && video.current) {
+        autoplayBlocked = false;
+        setBlocked(false);
+        void video.current.play().catch(() => {
+          autoplayBlocked = true;
+          setBlocked(true);
+        });
+      }
+      requested = true;
+      void sync();
+    };
+    void sync();
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+      start.current = () => {};
+    };
+  }, [enabled, video]);
+  return { detail, error, current, blocked, start: () => start.current() };
 }

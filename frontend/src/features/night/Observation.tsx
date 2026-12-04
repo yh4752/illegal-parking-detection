@@ -31,8 +31,9 @@ export function Observation({
   const [zoom, setZoom] = useState(1);
   const file = mode === 'clips' ? files[scene.stage] : mode === 'take' ? files.take : undefined;
   const field = mode === 'field';
-  const board = useVideoBoard();
+  const video = useRef<HTMLVideoElement>(null);
   const linked = field && hasVideoBoard;
+  const board = useVideoBoard(linked && visible, video);
   const event = board.detail?.event;
   const messages = board.detail?.messages ?? [];
   const currentState =
@@ -47,7 +48,7 @@ export function Observation({
   const valid = Number.isFinite(start) && start >= 0 && end > start;
   const [url, setUrl] = useState(''),
     [failed, setFailed] = useState(false);
-  const video = useRef<HTMLVideoElement>(null);
+
   useEffect(() => {
     setFailed(false);
     if (!file || !valid) {
@@ -79,7 +80,24 @@ export function Observation({
         <section className="panel camera-panel">
           <div className="panel-head">
             <h2>{linked ? '현장 촬영 영상' : '현장 CCTV'}</h2>
-            <span className="night-hours">{linked ? '녹화 영상' : '심야 운영 · 22:00~06:00'}</span>
+            {linked && (
+              <button
+                className="btn ghost"
+                disabled={!board.current || (board.current.playing && !board.blocked)}
+                onClick={board.start}
+              >
+                {board.blocked
+                  ? '재생 참여'
+                  : board.current?.playing
+                    ? '공유 시연 중'
+                    : board.current?.run
+                      ? '다시 시연'
+                      : '공유 시연 시작'}
+              </button>
+            )}
+            <span hidden={linked} className="night-hours">
+              {linked ? '녹화 영상' : '심야 운영 · 22:00~06:00'}
+            </span>
           </div>
           <div className={'camera-wrap' + (active ? ' media-video' : '')} id="camera-wrap">
             <div className="camera-scroll" tabIndex={0} aria-label="현장 이미지 및 영상 이동">
@@ -89,7 +107,8 @@ export function Observation({
                     key={source}
                     id="sceneVideo"
                     ref={video}
-                    controls
+                    muted={linked}
+                    controls={!linked}
                     playsInline
                     preload="metadata"
                     aria-label={
@@ -112,12 +131,11 @@ export function Observation({
                       else if (v.currentTime > end) v.currentTime = end;
                     }}
                     onPlay={(e) => {
-                      if (linked && e.currentTarget.currentTime < 1) board.restart();
                       if (e.currentTarget.currentTime >= end) e.currentTarget.currentTime = start;
                     }}
                     onTimeUpdate={(e) => {
                       const v = e.currentTarget;
-                      if (linked && visible && (!v.paused || v.ended)) void board.advance(v);
+
                       if (v.currentTime >= end) {
                         v.pause();
                         if (v.currentTime > end) v.currentTime = end;
@@ -198,7 +216,7 @@ export function Observation({
                   </span>
                 )}
               </div>
-              {board.error && <p role="alert">저장 확인 지연 · 영상을 재생하면 다시 시도합니다.</p>}
+              {board.error && <p role="alert">공유 시연 연결 지연 · 다시 연결하는 중입니다.</p>}
             </div>
             <div className="board-log">
               <header>
