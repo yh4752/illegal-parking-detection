@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { states } from '../../components/labels';
+import { FieldReports } from './FieldReports';
 import { useVideoBoard, videoCues } from './useVideoBoard';
 import { dwell, formatTime, stages, type Scenario, type Stage } from './model';
 
@@ -242,6 +243,7 @@ export function Observation({
           </section>
         )}
       </div>
+      {linked && visible && <FieldReports detail={board.detail} />}
       <details className="panel media-settings">
         <summary>영상 연결</summary>
         <div className="media-options">
