@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { states } from '../../components/labels';
 import { FieldReports } from './FieldReports';
-import { useVideoBoard, videoCues } from './useVideoBoard';
+import { useVideoBoard } from './useVideoBoard';
 import { dwell, formatTime, stages, type Scenario, type Stage } from './model';
 
 const fieldMedia = import.meta.glob<string>('./assets/field/night-parking.{mp4,jpg}', {
@@ -12,6 +10,10 @@ const fieldMedia = import.meta.glob<string>('./assets/field/night-parking.{mp4,j
 });
 const fieldVideo = fieldMedia['./assets/field/night-parking.mp4'];
 const fieldPoster = fieldMedia['./assets/field/night-parking.jpg'];
+
+function filmTime(seconds: number) {
+  return [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, '0')).join(':');
+}
 
 type Mode = 'field' | 'photo' | 'clips' | 'take';
 type Range = { start: string; end: string };
@@ -35,14 +37,8 @@ export function Observation({
   const video = useRef<HTMLVideoElement>(null);
   const linked = field && hasVideoBoard;
   const board = useVideoBoard(linked && visible, video);
-  const event = board.detail?.event;
-  const messages = board.detail?.messages ?? [];
-  const currentState =
-    event?.state === 'CLOSED_EXIT'
-      ? '차량 이탈 · 사건 종료'
-      : event
-        ? states[event.state]
-        : '사건 시작 대기';
+  const [elapsed, setElapsed] = useState(0);
+  const [length, setLength] = useState(0);
   const range = ranges[scene.stage];
   const start = mode === 'take' ? (range?.start ? Number(range.start) : NaN) : 0;
   const end = mode === 'take' && range?.end ? Number(range.end) : Infinity;
@@ -77,7 +73,7 @@ export function Observation({
   }
   return (
     <>
-      <div className={linked ? 'board-workspace' : undefined}>
+      <div className={linked ? 'field-desk' : undefined}>
         <section className="panel camera-panel">
           <div className="panel-head">
             <h2>{linked ? '현장 촬영 영상' : '현장 CCTV'}</h2>
@@ -117,6 +113,10 @@ export function Observation({
                     }
                     poster={field ? fieldPoster : undefined}
                     src={source}
+                    onDurationChange={(e) => {
+                      const seconds = e.currentTarget.duration;
+                      if (linked && Number.isFinite(seconds)) setLength(Math.floor(seconds));
+                    }}
                     onError={() => setFailed(true)}
                     onLoadedMetadata={(e) => {
                       const v = e.currentTarget;
@@ -136,7 +136,10 @@ export function Observation({
                     }}
                     onTimeUpdate={(e) => {
                       const v = e.currentTarget;
-
+                      if (linked) {
+                        setElapsed(Math.floor(v.currentTime));
+                        if (Number.isFinite(v.duration)) setLength(Math.floor(v.duration));
+                      }
                       if (v.currentTime >= end) {
                         v.pause();
                         if (v.currentTime > end) v.currentTime = end;
@@ -198,52 +201,18 @@ export function Observation({
               </button>
             </div>
           </div>
+          {linked && active && (
+            <div className="film-transport">
+              <span>녹화 영상</span>
+              <progress aria-label="영상 재생 위치" value={elapsed} max={length || 1} />
+              <time>
+                {filmTime(elapsed)} / {length ? filmTime(length) : '—'}
+              </time>
+            </div>
+          )}
         </section>
-        {linked && (
-          <section className="board-report" aria-label="가상 보드 사건" data-state={event?.state}>
-            <div className="board-summary">
-              <h2>현재 사건</h2>
-              <strong role="status" className="board-state">
-                <span aria-hidden="true">{event?.state === 'CLOSED_EXIT' ? '✓' : '●'}</span>
-                {currentState}
-              </strong>
-              <div className="board-ident">
-                <span>
-                  구역 <b>{messages[0]?.zone_id ?? 'zone-01'}</b>
-                </span>
-                {event && (
-                  <span title={event.event_id}>
-                    사건 <b>…{event.event_id.slice(-8)}</b>
-                  </span>
-                )}
-              </div>
-              {board.error && <p role="alert">공유 시연 연결 지연 · 다시 연결하는 중입니다.</p>}
-            </div>
-            <div className="board-log">
-              <header>
-                <h2>사건 기록</h2>
-                <span>영상 재생 시각</span>
-              </header>
-              <ol>
-                {messages.map((message) => {
-                  const cue = videoCues.find((item) => item.type === message.event_type);
-                  return (
-                    cue && (
-                      <li key={message.message_id} data-kind={cue.type}>
-                        <time>00:{String(cue.time).padStart(2, '0')}</time>
-                        <span>{cue.label}</span>
-                      </li>
-                    )
-                  );
-                })}
-              </ol>
-              {!messages.length && <p>첫 신호를 기다리는 중</p>}
-              {event && <Link to={'/events/' + event.event_id}>저장된 사건 보기 ↗</Link>}
-            </div>
-          </section>
-        )}
+        {linked && visible && <FieldReports detail={board.detail} syncError={board.error} />}
       </div>
-      {linked && visible && <FieldReports detail={board.detail} />}
       <details className="panel media-settings">
         <summary>영상 연결</summary>
         <div className="media-options">
