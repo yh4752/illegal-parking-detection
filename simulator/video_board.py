@@ -2,7 +2,6 @@
 import copy
 import json
 import os
-import re
 import time
 import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -89,32 +88,70 @@ def publish_and_confirm(message):
         client.disconnect()
 
 
+# One server-owned timeline for the single field recording.
+DURATION = 39.67
+state.db.execute('CREATE TABLE IF NOT EXISTS playback(id INTEGER PRIMARY KEY, run TEXT, started REAL, confirmed INTEGER)')
+
+
+def session():
+    row = state.db.execute('SELECT run,started,confirmed FROM playback WHERE id=1').fetchone()
+    if not row:
+        return dict(run=None, position=0, confirmed=0, playing=False)
+    run, started, confirmed = row
+    elapsed = max(0, time.time() - started)
+    return dict(run=run, position=min(elapsed, DURATION), confirmed=confirmed,
+                playing=elapsed < DURATION or confirmed < len(CUES))
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
-        match = re.fullmatch(r'/video-board/([a-f0-9-]{36})/(9|10|38)', self.path)
-        if not match or self.headers.get('X-Playback-Cue') != '1':
+        if self.headers.get('X-Playback-Cue') != '1':
             self.send_error(400)
             return
-        try:
-            message = payload_for(match[1], int(match[2]))
-            stored = publish_and_confirm(message)
-            if stored:
+        current = session()
+        if self.path == '/video-board/start':
+            # Compare the previous run so delayed/retried starts cannot create another run.
+            if not current['playing'] and self.headers.get('X-Previous-Run', '') == (current['run'] or ''):
                 with state.db:
-                    state.db.execute('INSERT INTO video_latest VALUES(1,?,?) ON CONFLICT(id) DO UPDATE '
-                                     'SET seq=excluded.seq,payload=excluded.payload WHERE excluded.seq>video_latest.seq',
-                                     (message['device_seq'], json.dumps(message)))
-            self.send_response(204 if stored else 503)
-        except ValueError:
-            self.send_response(409)
-        except OSError:
-            self.send_response(503)
+                    state.db.execute('INSERT OR REPLACE INTO playback VALUES(1,?,?,0)',
+                                     (uuid.uuid4().hex, time.time()))
+                current = session()
+        elif self.path != '/video-board/session':
+            self.send_error(404)
+            return
+        body = json.dumps(current).encode()
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(body)))
         self.end_headers()
+        self.wfile.write(body)
 
 
 class BoardServer(HTTPServer):
     next_heartbeat = 0.0
 
+    next_attempt = 0.0
+
     def service_actions(self):
+        current = session()
+        index = current['confirmed']
+        if current['playing'] and index < len(CUES):
+            second = list(CUES)[index]
+            if current['position'] >= second and time.monotonic() >= self.next_attempt:
+                message = payload_for(current['run'], second)
+                try:
+                    stored = publish_and_confirm(message)
+                except OSError:
+                    stored = False
+                if stored:
+                    with state.db:
+                        state.db.execute('INSERT OR REPLACE INTO video_latest VALUES(1,?,?)',
+                                         (message['device_seq'], json.dumps(message)))
+                        state.db.execute('UPDATE playback SET confirmed=? WHERE id=1', (index + 1,))
+                else:
+                    self.next_attempt = time.monotonic() + 2
+
         if time.monotonic() < self.next_heartbeat:
             return
         self.next_heartbeat = time.monotonic() + 5
@@ -140,4 +177,4 @@ class BoardServer(HTTPServer):
             client.disconnect()
 
 
-BoardServer(('', 8090), Handler).serve_forever()
+BoardServer(('', 8090), Handler).serve_forever(poll_interval=.1)
