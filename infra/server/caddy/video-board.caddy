@@ -1,0 +1,22 @@
+# Inside the team site's Caddy block, before the SPA fallback.
+# The board is published on the host loopback interface only.
+@board path /video-board/*
+handle @board {
+    @invalid not method POST
+    respond @invalid 405
+    forward_auth 127.0.0.1:18080 {
+        uri /api/zones/zone-01/status
+    }
+    reverse_proxy 127.0.0.1:18090 {
+        header_up -Cookie
+        header_up -Authorization
+    }
+}
+@recording path /assets/night-parking-*.mp4 /assets/night-parking-*.jpg
+handle @recording {
+    forward_auth 127.0.0.1:18080 {
+        uri /api/zones/zone-01/status
+    }
+    root * /srv
+    file_server
+}
