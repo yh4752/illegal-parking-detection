@@ -54,7 +54,7 @@ function Site({
         <div>
           <h1>세종대 앞 · 현장 관제</h1>
           <p className="prototype-note">
-            {boardMode ? '가상 장치 시연 · 광진구' : '관측 예시 · 광진구'}
+            {boardMode ? '광진구 · 가상 보드 시연' : '관측 예시 · 광진구'}
           </p>
         </div>
         <div className="head-actions">
