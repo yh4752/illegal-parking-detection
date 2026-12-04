@@ -41,7 +41,6 @@ function ZoneEvents({ zoneId }: { zoneId: string }) {
     <>
       <div className={styles.pageHeading}>
         <div>
-          <span className={styles.eyebrow}>EVENT HISTORY</span>
           <h1>사건 이력</h1>
           <p>서버가 처음 수신한 순서로 사건을 확인합니다.</p>
         </div>
@@ -86,9 +85,11 @@ function ZoneEvents({ zoneId }: { zoneId: string }) {
       <section className={styles.panel}>
         <div className={styles.panelHeader}>
           <h2>사건 목록</h2>
-          <span className={styles.muted}>
-            현재 페이지 {result.data?.items.length ?? 0}건 · {cursors.length + 1}페이지
-          </span>
+          {result.data && (
+            <span className={styles.muted}>
+              현재 페이지 {result.data.items.length}건 · {cursors.length + 1}페이지
+            </span>
+          )}
         </div>
         {result.loading && !result.data ? (
           <Loading />

@@ -29,7 +29,7 @@ test('fresh clone: real login, MQTT persistence, SSE, history, reconnect, offlin
   await expect(page.getByRole('heading', { name: '구역 현황', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: '첫 관측을 기다립니다' })).toBeVisible();
   await expect(page.getByText('화면 연결 · 연결됨')).toBeVisible();
-  await page.getByRole('link', { name: '사건 이력', exact: true }).click();
+  await page.getByRole('link', { name: '저장된 사건 이력', exact: true }).click();
   await expect(page.getByText('표시할 사건이 없습니다')).toBeVisible();
   await page.getByRole('link', { name: '구역 현황', exact: true }).click();
   demo('simulate');

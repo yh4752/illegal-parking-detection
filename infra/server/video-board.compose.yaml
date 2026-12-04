@@ -1,0 +1,29 @@
+# Optional overlay for an authenticated TLS broker and the reviewed field recording.
+services:
+  web:
+    volumes:
+      - ${BOARD_NGINX_CONFIG:?}:/etc/nginx/includes/video-board.conf:ro
+  video-board:
+    image: ${BOARD_IMAGE:?}
+    entrypoint: ["python", "-B", "-u", "simulator/video_board.py"]
+    restart: unless-stopped
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    networks: [app, mqtt]
+    environment:
+      BOARD_MQTT_HOST: ${BOARD_MQTT_HOST:?}
+      BOARD_MQTT_CA: /tls/ca.crt
+      BOARD_MQTT_USER: edge-01
+      BOARD_MQTT_PASSWORD_FILE: /run/secrets/video-device-password
+    secrets: [video-device-password]
+    volumes:
+      - video-board:/state
+      - ${BOARD_CA_FILE:?}:/tls/ca.crt:ro
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+secrets:
+  video-device-password: {file: '${BOARD_DEVICE_PASSWORD_FILE:?}'}
+volumes:
+  video-board:

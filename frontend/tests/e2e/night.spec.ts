@@ -38,6 +38,14 @@ test('night console: map, local video, demo history and authenticated zone on mo
   await page.getByRole('button', { name: /세종대 앞.*현장 보기/ }).click();
   await expect(page.getByRole('heading', { name: '세종대 앞 · 현장 관제' })).toBeVisible();
   await page.getByText('영상 연결', { exact: true }).click();
+  if (await page.getByLabel('영상 방식').locator('option[value="field"]').count()) {
+    const field = page.getByLabel('야간 골목 차량 진입·정차·이탈 녹화 영상');
+    await expect(field).toBeVisible();
+    await field.evaluate((v: HTMLVideoElement) => v.play());
+    await expect
+      .poll(() => field.evaluate((v: HTMLVideoElement) => v.currentTime))
+      .toBeGreaterThan(0);
+  }
   // Record a synthetic clip locally, without storing camera footage in the repository.
   const recording = await browser.newContext({
     recordVideo: { dir: info.outputDir, size: { width: 160, height: 120 } },

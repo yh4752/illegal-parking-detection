@@ -1,0 +1,21 @@
+location /video-board/ {
+    auth_request /_video_session;
+    resolver 127.0.0.11 valid=10s;
+    set $board video-board:8090;
+    proxy_pass http://$board;
+    proxy_set_header Cookie "";
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+}
+location = /_video_session {
+    internal;
+    proxy_pass http://backend:8080/api/zones/zone-01/status;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_method GET;
+}
+
+location ~ ^/assets/night-parking-[^/]+\.(mp4|jpg)$ {
+    auth_request /_video_session;
+    try_files $uri =404;
+}

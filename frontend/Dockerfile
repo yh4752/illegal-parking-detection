@@ -4,6 +4,7 @@ COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ ./
 COPY contracts/effective/ /source/contracts/effective/
+ARG VITE_VIDEO_BOARD=false
 ARG VITE_LOCAL_HANDOFF=false
 RUN VITE_LOCAL_HANDOFF=$VITE_LOCAL_HANDOFF npm run generate && VITE_LOCAL_HANDOFF=$VITE_LOCAL_HANDOFF npm run build
 FROM nginx:1.28-alpine
