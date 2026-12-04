@@ -1,19 +1,24 @@
 """Video playback board. Each playback cue is stored before publishing to MQTT."""
+import copy
 import json
 import os
 import re
 import time
+import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
-from device import State, VALIDATORS, configure_transport, event
+from device import EXAMPLES, State, VALIDATORS, configure_transport, event, utc
 
 CUES = {9: ('EVENT_STARTED', 'OBSERVING'), 10: ('STOP_CONFIRMED', 'STOP_CONFIRMED'),
         38: ('EVENT_CLOSED_EXIT', 'CLOSED_EXIT')}
 TOPIC = 'parking/v2/devices/edge-01'
-state = State(Path('/state/video-board.sqlite'))
+state = State(Path(os.environ.get('BOARD_STATE', '/state/video-board.sqlite')))
 state.db.execute('CREATE TABLE IF NOT EXISTS cue(run TEXT, second INTEGER, payload TEXT, PRIMARY KEY(run,second))')
+
+
+state.db.execute('CREATE TABLE IF NOT EXISTS video_latest(id INTEGER PRIMARY KEY, seq INTEGER, payload TEXT)')
 
 
 def payload_for(run, second):
@@ -43,9 +48,21 @@ def payload_for(run, second):
     return message
 
 
+def mqtt_client():
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, protocol=mqtt.MQTTv5)
+
+    ca = os.environ.get('BOARD_MQTT_CA')
+    configure_transport(client, ca, os.environ.get('BOARD_MQTT_USER'), os.environ.get('BOARD_MQTT_PASSWORD_FILE'))
+    return client
+
+
+def connect(client):
+    client.connect(os.environ.get('BOARD_MQTT_HOST', 'mosquitto'), 8883 if os.environ.get('BOARD_MQTT_CA') else 1883)
+
+
 def publish_and_confirm(message):
     ack = None
-    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, protocol=mqtt.MQTTv5)
+    client = mqtt_client()
 
     def connected(client, *_):
         client.subscribe(TOPIC + '/acks', qos=1)
@@ -61,9 +78,7 @@ def publish_and_confirm(message):
             ack = body['status']
 
     client.on_connect, client.on_subscribe, client.on_message = connected, subscribed, received
-    ca = os.environ.get('BOARD_MQTT_CA')
-    configure_transport(client, ca, os.environ.get('BOARD_MQTT_USER'), os.environ.get('BOARD_MQTT_PASSWORD_FILE'))
-    client.connect(os.environ.get('BOARD_MQTT_HOST', 'mosquitto'), 8883 if ca else 1883)
+    connect(client)
     try:
         deadline = time.monotonic() + 4
         while ack is None and time.monotonic() < deadline:
@@ -82,7 +97,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             message = payload_for(match[1], int(match[2]))
-            self.send_response(204 if publish_and_confirm(message) else 503)
+            stored = publish_and_confirm(message)
+            if stored:
+                with state.db:
+                    state.db.execute('INSERT INTO video_latest VALUES(1,?,?) ON CONFLICT(id) DO UPDATE '
+                                     'SET seq=excluded.seq,payload=excluded.payload WHERE excluded.seq>video_latest.seq',
+                                     (message['device_seq'], json.dumps(message)))
+            self.send_response(204 if stored else 503)
         except ValueError:
             self.send_response(409)
         except OSError:
@@ -90,4 +111,33 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
 
-HTTPServer(('', 8090), Handler).serve_forever()
+class BoardServer(HTTPServer):
+    next_heartbeat = 0.0
+
+    def service_actions(self):
+        if time.monotonic() < self.next_heartbeat:
+            return
+        self.next_heartbeat = time.monotonic() + 5
+        row = state.db.execute('SELECT payload FROM video_latest WHERE id=1').fetchone()
+        if row is None:
+            return
+        latest = json.loads(row[0])
+        heartbeat = copy.deepcopy(EXAMPLES['heartbeat'])
+        seq, now = state.seq(), utc()
+        snapshot = latest['snapshot']
+        snapshot.update(device_seq=seq, observed_at=now)
+        snapshot['clock_status'].update(last_sync_at=now,sync_age_ms=0)
+        heartbeat.update(message_id='hb-' + uuid.uuid4().hex, boot_id=latest['boot_id'], event_id=latest['event_id'],
+                         device_seq=seq, occurred_at=now, snapshot=snapshot, fps=0, pending_message_count=0)
+        VALIDATORS['Heartbeat'].validate(heartbeat)
+        client = mqtt_client()
+        try:
+            connect(client)
+            client.publish(TOPIC + '/heartbeat', json.dumps(heartbeat), qos=0)
+        except OSError:
+            pass
+        finally:
+            client.disconnect()
+
+
+BoardServer(('', 8090), Handler).serve_forever()
