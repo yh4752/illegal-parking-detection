@@ -22,7 +22,7 @@
 
 [![QCS610 엣지 보드의 정차 판단·현장 안내와 MQTT 기반 사건 저장·웹 조회 흐름](docs/diagrams/portfolio-architecture.png)](docs/diagrams/portfolio-architecture.svg)
 
-웹 시연에서는 모의 보드가 정차·이탈 사건을 MQTT로 발행했습니다. Spring Boot는 PostgreSQL에 사건을 저장하고, 관리자 웹은 REST API로 조회하며 SSE로 변경을 받습니다. 점선은 실물 보드에서 서버로 연결하도록 설계한 경로입니다.
+웹 시연에서는 모의 보드가 정차·이탈 사건을 MQTT로 발행했습니다. Spring Boot는 PostgreSQL에 사건을 저장하고, 관리자 웹은 REST API로 조회하며 SSE로 변경을 받습니다. 그림의 ③에서 실선은 AWS 시연으로 확인한 경로이고, 점선은 실물 보드의 MQTT 연동 설계입니다.
 
 ## 주요 기능과 구현 상태
 
