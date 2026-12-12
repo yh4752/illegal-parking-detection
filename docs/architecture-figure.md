@@ -6,7 +6,7 @@
 
 ## 사용할 파일
 
-- [README 지정 이미지](diagrams/readme-architecture.png): 2026-11-26 사용자가 지정한 첨부 PNG를 그대로 보존한 파일. README는 이 파일을 사용하며 재생성으로 덮어쓰지 않는다.
+- [이전 README 이미지](diagrams/readme-architecture.png): 2026-11-26 사용자가 지정한 첨부 PNG를 그대로 보존한 파일. 이전 설계 기록으로 보관한다.
 - [생성 PNG](diagrams/presentation-overview.png): 아래 편집 원본에서 내보내는 블로그·슬라이드용 1920 × 2300 이미지.
 - [SVG](diagrams/presentation-overview.svg): 확대해도 선명한 벡터 파일. 텍스트·도형을 편집할 수 있으며 저장소의 수정 기준은 아래 생성 원본이다.
 - [PDF](diagrams/presentation-overview.pdf): 한 페이지 공유·인쇄본.

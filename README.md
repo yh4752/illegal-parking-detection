@@ -20,9 +20,9 @@
 
 ## 시스템 아키텍처
 
-[![Data·AI·장치·백엔드·프론트와 개발·배포·모니터링·백업의 연결 흐름](docs/diagrams/readme-architecture.png)](docs/diagrams/readme-architecture.png)
+[![QCS610 엣지 보드의 정차 판단·현장 안내와 MQTT 기반 사건 저장·웹 조회 흐름](docs/diagrams/portfolio-architecture.png)](docs/diagrams/portfolio-architecture.svg)
 
-그림을 클릭하면 확대할 수 있습니다. **실선은 로컬에서 검증한 연결, 점선은 연결·검증 예정인 경로**입니다. AWS Lightsail에서 운영한 시연은 위 영상과 캡처에서 볼 수 있습니다.
+웹 시연에서는 모의 보드가 정차·이탈 사건을 MQTT로 발행했습니다. Spring Boot는 PostgreSQL에 사건을 저장하고, 관리자 웹은 REST API로 조회하며 SSE로 변경을 받습니다. 점선은 실물 보드에서 서버로 연결하도록 설계한 경로입니다.
 
 ## 주요 기능과 구현 상태
 
@@ -58,6 +58,6 @@
 
 ## 문서
 
-- [상세 아키텍처](docs/architecture.md) · [통신·API 계약](docs/contracts.md) · [그림 원본](docs/architecture-figure.md)
+- [상세 아키텍처](docs/architecture.md) · [통신·API 계약](docs/contracts.md) · [최종 그림 원본](docs/diagrams/portfolio-architecture.svg)
 - [구현·검증 기록](docs/status.md) · [연속 실행 측정](validation/preflight-4gb-continuous-2026-11-18/README.md) · [백업·복원 통합 시험](validation/external-integration-2026-11-19/README.md)
 - [로컬 실행·팀 개발 안내](docs/team-development-guide.md) · [기여 방법](CONTRIBUTING.md)

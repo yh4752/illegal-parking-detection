@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="728" viewBox="0 0 1200 728" role="img" aria-labelledby="title desc">
+<title id="title">심야 불법주정차 감지·안내 시스템</title>
+<desc id="desc">QCS610 보드가 카메라 입력으로 정차를 판단해 스피커와 빔프로젝터를 제어한다. 웹 시연에서는 모의 보드가 MQTT 사건을 발행하며, Spring Boot가 PostgreSQL에 저장하고 관리자 웹에 알린다.</desc>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L9 5L0 10z" fill="#456b74"/></marker></defs>
+<style>text{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif}</style>
+<rect x="0" y="0" width="1200" height="728" rx="0" fill="#fff" stroke="none"/>
+<text x="40" y="58" font-size="37" font-weight="750" fill="#102e37">심야 불법주정차 감지·안내 시스템</text>
+<rect x="30" y="88" width="1140" height="262" rx="12" fill="#edf6f1" stroke="none"/>
+<text x="54" y="128" font-size="24" font-weight="750" fill="#20594b">현장 판단과 안내</text>
+<rect x="55" y="186" width="178" height="89" rx="11" fill="#fff" stroke="#b3cbc9"/>
+<text x="74" y="222" font-size="24" font-weight="700" fill="#153742">카메라</text>
+<text x="74" y="250" font-size="18" font-weight="500" fill="#455f69">관리 구역 촬영</text>
+<rect x="304" y="170" width="346" height="120" rx="11" fill="#164e50" stroke="#b3cbc9"/>
+<text x="323" y="206" font-size="24" font-weight="700" fill="#fff">QCS610 엣지 보드</text>
+<text x="323" y="234" font-size="18" font-weight="500" fill="#ddf4eb">차량 검출·추적 → 지속 정차 판단</text>
+<text x="323" y="267" font-size="18" font-weight="500" fill="#ddf4eb">차량 이탈 시 안내 종료</text>
+<rect x="837" y="106" width="308" height="89" rx="11" fill="#fff" stroke="#b3cbc9"/>
+<text x="856" y="142" font-size="24" font-weight="700" fill="#153742">스피커</text>
+<text x="856" y="170" font-size="18" font-weight="500" fill="#455f69">정차 운전자에게 음성 안내</text>
+<rect x="837" y="239" width="308" height="89" rx="11" fill="#fff" stroke="#b3cbc9"/>
+<text x="856" y="275" font-size="24" font-weight="700" fill="#153742">빔프로젝터</text>
+<text x="856" y="303" font-size="18" font-weight="500" fill="#455f69">접근 운전자에게 노면 경고</text>
+<path d="M233 230 H295" fill="none" stroke="#456b74" stroke-width="2.5" stroke-dasharray="none" marker-end="url(#tip)"/>
+<path d="M650 219 H750 V151 H829" fill="none" stroke="#456b74" stroke-width="2.5" stroke-dasharray="none" marker-end="url(#tip)"/>
+<path d="M750 219 V284 H829" fill="none" stroke="#456b74" stroke-width="2.5" stroke-dasharray="none" marker-end="url(#tip)"/>
+<text x="665" y="205" font-size="17" font-weight="500" fill="#142f39">직접 제어</text>
+<rect x="30" y="406" width="1140" height="287" rx="12" fill="#eff3f7" stroke="none"/>
+<text x="54" y="447" font-size="24" font-weight="750" fill="#294759">사건 저장과 관리자 웹</text>
+<text x="869" y="447" font-size="18" font-weight="500" fill="#466175">배포 환경  ·  AWS Lightsail</text>
+<path d="M480 290 V371 H285 V487" fill="none" stroke="#456b74" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#tip)"/>
+<text x="220" y="361" font-size="18" font-weight="500" fill="#142f39">사건·장치 상태 / MQTT</text>
+<rect x="55" y="496" width="250" height="85" rx="11" fill="#fff" stroke="#b3cbc9"/>
+<text x="74" y="532" font-size="24" font-weight="700" fill="#153742">Mosquitto</text>
+<text x="74" y="560" font-size="18" font-weight="500" fill="#455f69">MQTT 브로커</text>
+<rect x="418" y="496" width="260" height="85" rx="11" fill="#fff" stroke="#b3cbc9"/>
+<text x="437" y="532" font-size="24" font-weight="700" fill="#153742">Spring Boot</text>
+<text x="437" y="560" font-size="18" font-weight="500" fill="#455f69">사건 검증·저장 및 조회</text>
+<rect x="837" y="471" width="308" height="85" rx="11" fill="#fff" stroke="#b3cbc9"/>
+<text x="856" y="507" font-size="24" font-weight="700" fill="#153742">PostgreSQL</text>
+<text x="856" y="535" font-size="18" font-weight="500" fill="#455f69">사건과 상태 이력 저장</text>
+<rect x="837" y="587" width="308" height="85" rx="11" fill="#fff" stroke="#b3cbc9"/>
+<text x="856" y="623" font-size="24" font-weight="700" fill="#153742">관리자 웹</text>
+<text x="856" y="651" font-size="18" font-weight="500" fill="#455f69">React · TypeScript</text>
+<path d="M305 537 H409" fill="none" stroke="#456b74" stroke-width="2.5" stroke-dasharray="none" marker-end="url(#tip)"/>
+<text x="324" y="524" font-size="17" font-weight="500" fill="#142f39">구독</text>
+<path d="M678 525 H753 V511 H829" fill="none" stroke="#456b74" stroke-width="2.5" stroke-dasharray="none" marker-end="url(#tip)"/>
+<path d="M678 551 H732 V630 H829" fill="none" stroke="#456b74" stroke-width="2.5" stroke-dasharray="none" marker-end="url(#tip)"/>
+<text x="640" y="655" font-size="17" font-weight="500" fill="#142f39">REST API · SSE</text>
+<rect x="55" y="612" width="325" height="57" rx="10" fill="#fff" stroke="#b3cbc9"/>
+<text x="72" y="647" font-size="20" font-weight="650" fill="#193e49">웹 시연 입력  ·  모의 보드</text>
+<path d="M194 612 V588" fill="none" stroke="#456b74" stroke-width="2.5" stroke-dasharray="none" marker-end="url(#tip)"/>
+<text x="678" y="389" font-size="17" font-weight="500" fill="#536d75">점선은 실물 보드의 MQTT 연동 설계 경로</text>
+</svg>
